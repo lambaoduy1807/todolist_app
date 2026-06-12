@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todolist/screen/home_screen.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-import 'bloc/TaskBloc.dart';
-import 'event/TaskEvent.dart';
+import './model/task.dart';
+import './screen/home_screen.dart';
+import 'bloc/task_bloc.dart';
+import 'event/task_event.dart';
 
-void main() {
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
+
+void main() async {
+  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const settings = InitializationSettings(android: androidSettings);
+
+  await flutterLocalNotificationsPlugin.initialize(settings);
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+
+  Hive.registerAdapter(TaskAdapter());
+
+  await Hive.openBox<Task>("tasks");
   runApp(
     BlocProvider(
       create: (_) => TaskBloc()..add(InitApp()),
@@ -13,8 +31,6 @@ void main() {
     ),
   );
 }
-
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

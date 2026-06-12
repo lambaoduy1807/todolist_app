@@ -9,6 +9,9 @@ class Task {
 
   @HiveField(1)
   final String title;
+  
+  @HiveField(9, defaultValue: '')
+  final String note;
 
   @HiveField(2)
   final DateTime dateStart;
@@ -40,6 +43,6 @@ class Task {
     this.hasReminder = false,
     this.isCompleted = false,
     this.isRepeat = false,
-    this.isPastDue = false,
+    this.isPastDue = false, required this.note,
   });
 }

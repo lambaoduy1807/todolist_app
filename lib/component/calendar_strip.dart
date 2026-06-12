@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:todolist/bloc/TaskBloc.dart';
-import 'package:todolist/event/TaskEvent.dart';
+import '../bloc/task_bloc.dart';
+import '../event/task_event.dart';
 
-import '../state/TaskState.dart';
-import 'package:todolist/theme/app_colors.dart';
+import '../state/task_state.dart';
+import '../theme/app_colors.dart';
 
 class CalendarStrip extends StatefulWidget {
   final TaskState state;
@@ -89,6 +89,7 @@ class _CalendarStripState extends State<CalendarStrip> {
             controller: _pageController,
             onPageChanged: (index) {
               setState(() {
+
                 currentPage = index;
               });
             },

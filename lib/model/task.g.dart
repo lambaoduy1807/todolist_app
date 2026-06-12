@@ -26,17 +26,20 @@ class TaskAdapter extends TypeAdapter<Task> {
       isCompleted: fields[6] as bool,
       isRepeat: fields[8] as bool,
       isPastDue: fields[7] as bool,
+      note: fields[9] == null ? '' : fields[9] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, Task obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
       ..write(obj.title)
+      ..writeByte(9)
+      ..write(obj.note)
       ..writeByte(2)
       ..write(obj.dateStart)
       ..writeByte(3)

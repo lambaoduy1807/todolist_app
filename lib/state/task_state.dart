@@ -3,16 +3,16 @@ import '../model/task.dart';
 class TaskState {
   final int currentTabIndex;
   final int currentNavIndex;
+  final List<Task> alltasks;
   final List<Task> tasks;
-  final List<DateTime> calendar;
   final DateTime now;
 
   const TaskState({
     required this.currentTabIndex,
     required this.currentNavIndex,
     required this.tasks,
-    required this.calendar,
     required this.now,
+    required this.alltasks,
   });
 
   List<Task> get inProgressTasks => tasks.where((e) => !e.isCompleted).toList();
@@ -23,6 +23,7 @@ class TaskState {
     int? currentTabIndex,
     int? currentNavIndex,
     List<Task>? tasks,
+    List<Task>? alltasks,
     List<DateTime>? calendar,
     DateTime? now,
   }) {
@@ -30,8 +31,8 @@ class TaskState {
       currentTabIndex: currentTabIndex ?? this.currentTabIndex,
       currentNavIndex: currentNavIndex ?? this.currentNavIndex,
       tasks: tasks ?? this.tasks,
-      calendar: calendar ?? this.calendar,
       now: now ?? this.now,
+      alltasks: alltasks ?? this.alltasks,
     );
   }
 }

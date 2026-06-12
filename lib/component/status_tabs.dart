@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:todolist/theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
 class StatusTabs extends StatelessWidget {
   final int currentIndex;

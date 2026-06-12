@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:todolist/theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
 class SearchFilterBar extends StatelessWidget {
   const SearchFilterBar({super.key});

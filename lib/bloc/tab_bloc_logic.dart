@@ -1,24 +1,18 @@
-part of 'TaskBloc.dart';
+part of 'task_bloc.dart';
 
 mixin TabBlocLogic on Bloc<TaskEvent, TaskState> {
   void onInitApp(InitApp event, Emitter<TaskState> emit) {
-    List<Task> tasks = [];
     DateTime now = state.now;
-    List<DateTime> calendar = [
-      now,
-      DateTime(now.year, now.month, now.day + 1),
-      DateTime(now.year, now.month, now.day + 2),
-      DateTime(now.year, now.month, now.day + 3),
-      DateTime(now.year, now.month, now.day + 4),
-      DateTime(now.year, now.month, now.day + 5),
-      DateTime(now.year, now.month, now.day + 6),
-    ];
-    emit(
-      state.copyWith(
-        tasks: tasks,
-        calendar: calendar,
-      ),
-    );
+    List<Task> alltasks = TaskStorage.getTasks();
+    List<Task> tasks = alltasks
+        .where(
+          (e) =>
+              e.dateStart.isBefore(now) && e.dateEnd.isAfter(now) ||
+              e.dateStart == now ||
+              e.dateEnd == now,
+        )
+        .toList();
+    emit(state.copyWith(alltasks: alltasks, tasks: tasks));
   }
 
   void onChangeTab(ChangeTab event, Emitter<TaskState> emit) {
@@ -31,6 +25,14 @@ mixin TabBlocLogic on Bloc<TaskEvent, TaskState> {
   }
 
   void onChangeDate(ChangeCurrentDate event, Emitter<TaskState> emit) {
-    emit(state.copyWith(now: event.date));
+    print(event.date.day);
+    List<Task> tasks = state.alltasks
+        .where(
+          (e) =>
+      e.dateStart.isBefore(event.date) && e.dateEnd.isAfter(event.date) ||
+          e.dateStart == event.date ||
+          e.dateEnd == event.date,
+    ).toList();
+    emit(state.copyWith(now: event.date, tasks: tasks));
   }
 }

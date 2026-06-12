@@ -1,21 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../event/TaskEvent.dart';
+import '../event/task_event.dart';
 import '../model/task.dart';
-import '../state/TaskState.dart';
+import '../repository/box_repository.dart';
+import '../state/task_state.dart';
 
-part 'tab_bloc_logic.dart';
 part 'data_bloc_logic.dart';
+part 'tab_bloc_logic.dart';
 
-class TaskBloc extends Bloc<TaskEvent, TaskState> with TabBlocLogic, DataBlocLogic {
+class TaskBloc extends Bloc<TaskEvent, TaskState>
+    with TabBlocLogic, DataBlocLogic {
   TaskBloc()
     : super(
         TaskState(
           currentTabIndex: 0,
           currentNavIndex: 0,
           tasks: const [],
-          calendar: const [],
           now: DateTime.now(),
+          alltasks: [],
         ),
       ) {
     on<InitApp>(onInitApp);
@@ -25,6 +27,6 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> with TabBlocLogic, DataBlocLog
     on<CompleteTask>(onToggleTask);
     on<DeleteAllCompleted>(onDeleteCompleted);
     on<AddTask>(onAddTask);
+    on<EditTask>(onEditTask);
   }
 }
-

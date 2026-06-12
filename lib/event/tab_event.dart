@@ -1,4 +1,4 @@
-part of 'TaskEvent.dart';
+part of 'task_event.dart';
 
 class ChangeTab extends TaskEvent {
   final int index;

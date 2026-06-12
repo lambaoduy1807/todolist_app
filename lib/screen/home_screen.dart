@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../bloc/TaskBloc.dart';
+import '../bloc/task_bloc.dart';
 import '../component/bottom_nav_bar.dart';
 import '../component/calendar_strip.dart';
 import '../component/header_card.dart';
 import '../component/search_filter_bar.dart';
 import '../component/status_tabs.dart';
 import '../component/task_card.dart';
-import '../event/TaskEvent.dart';
-import '../state/TaskState.dart';
+import '../event/task_event.dart';
+import '../state/task_state.dart';
 import '../component/add_task_bottom_sheet.dart';
-import 'package:todolist/theme/app_colors.dart';
+import '../theme/app_colors.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,7 +21,6 @@ class HomeScreen extends StatelessWidget {
 
     return BlocBuilder<TaskBloc, TaskState>(
       builder: (context, state) {
-        print(state.calendar.length);
         final inProgressTasks = state.inProgressTasks;
         final completedTasks = state.completedTasks;
 

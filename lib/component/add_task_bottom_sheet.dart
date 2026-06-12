@@ -1,36 +1,71 @@
+import '../bloc/task_bloc.dart';
+import '../event/task_event.dart';
+import '../model/task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:todolist/theme/app_colors.dart';
 
-import '../bloc/TaskBloc.dart';
-import '../event/TaskEvent.dart';
+import '../theme/app_colors.dart';
+import 'ui/form_widgets.dart';
+import 'ui/date_picker_field.dart';
+import 'ui/priority_selector.dart';
 
 class AddTaskDialog extends StatefulWidget {
   final DateTime now;
+  final Task? taskToEdit;
 
-  const AddTaskDialog({super.key, required this.now});
+  const AddTaskDialog({super.key, required this.now, this.taskToEdit});
 
   @override
-  State<AddTaskDialog> createState() => _AddTaskDialogState(now: now);
+  State<AddTaskDialog> createState() => _AddTaskDialogState();
 }
 
 class _AddTaskDialogState extends State<AddTaskDialog> {
-  _AddTaskDialogState({required this.now});
-  final DateTime now;
-  final TextEditingController _titleController = TextEditingController();
+  late final DateTime now = widget.now;
+  late final TextEditingController _titleController = TextEditingController(
+    text: widget.taskToEdit?.title ?? '',
+  );
 
   late final TextEditingController _dateStartController = TextEditingController(
-    text: DateFormat('dd/MM/yyyy').format(now).toString(),
+    text: DateFormat(
+      'dd/MM/yyyy',
+    ).format(widget.taskToEdit?.dateStart ?? now).toString(),
   );
   late final TextEditingController _dateEndController = TextEditingController(
-    text: DateFormat('dd/MM/yyyy').format(now).toString(),
+    text: DateFormat(
+      'dd/MM/yyyy',
+    ).format(widget.taskToEdit?.dateEnd ?? now).toString(),
   );
-  final TextEditingController _noteController = TextEditingController();
-  String _priority = 'Trung bình';
-  bool _reminder = false;
-  bool _repeat = false;
+  late final TextEditingController _noteController = TextEditingController(
+    text: widget.taskToEdit?.note ?? '',
+  );
+  late String _priority = widget.taskToEdit != null
+      ? _getPriorityString(widget.taskToEdit!.priority)
+      : 'Trung bình';
+  late bool _reminder = widget.taskToEdit?.hasReminder ?? false;
+  late bool _repeat = widget.taskToEdit?.isRepeat ?? false;
 
+  String _getPriorityString(String code) {
+    switch (code) {
+      case 'high':
+        return 'Cao';
+      case 'low':
+        return 'Thấp';
+      default:
+        return 'Trung bình';
+    }
+  }
+
+  String _getPriorityCode(String label) {
+    switch (label) {
+      case 'Cao':
+        return 'high';
+      case 'Thấp':
+        return 'low';
+      default:
+        return 'medium';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +84,10 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Thêm công việc mới',
-                  style: TextStyle(
+                  widget.taskToEdit != null
+                      ? 'Chỉnh sửa công việc'
+                      : 'Thêm công việc mới',
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textDark,
@@ -76,42 +113,37 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
             const SizedBox(height: 24),
 
             // Task Name (Tên công việc)
-            _buildLabel('Tên công việc', isRequired: true),
+            const CustomLabel(text: 'Tên công việc', isRequired: true),
             const SizedBox(height: 8),
-            _buildTextField(
+            CustomTextField(
               hintText: 'Nhập tên công việc...',
               controller: _titleController,
             ),
             const SizedBox(height: 20),
 
             // Due Date (Ngày đến hạn)
-            _buildLabel(
-              'Ngày bắt đầu',
+            const CustomLabel(
+              text: 'Ngày bắt đầu',
               isRequired: true,
               icon: Icons.calendar_today_outlined,
             ),
             const SizedBox(height: 8),
-            _buildDateField(context, _dateStartController),
+            DatePickerField(controller: _dateStartController),
             const SizedBox(height: 20),
-            _buildLabel(
-              'Ngày đến hạn',
+            const CustomLabel(
+              text: 'Ngày đến hạn',
               isRequired: true,
               icon: Icons.calendar_today_outlined,
             ),
             const SizedBox(height: 8),
-            _buildDateField(context, _dateEndController),
+            DatePickerField(controller: _dateEndController),
             const SizedBox(height: 20),
             // Priority (Mức độ ưu tiên)
-            _buildLabel('Mức độ ưu tiên'),
+            const CustomLabel(text: 'Mức độ ưu tiên'),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: _buildPriorityPill('Cao')),
-                const SizedBox(width: 8),
-                Expanded(child: _buildPriorityPill('Trung bình')),
-                const SizedBox(width: 8),
-                Expanded(child: _buildPriorityPill('Thấp')),
-              ],
+            PrioritySelector(
+              selectedPriority: _priority,
+              onPriorityChanged: (val) => setState(() => _priority = val),
             ),
             const SizedBox(height: 20),
 
@@ -138,7 +170,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    'Nhắc nhở',
+                    'Thông báo',
                     style: TextStyle(
                       fontSize: 14,
                       color: AppColors.textDark,
@@ -159,60 +191,15 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
 
-            // Reminder (Nhắc nhở)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.repeat,
-                      color: AppColors.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Lặp lại',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textDark,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  Switch(
-                    value: _repeat,
-                    onChanged: (val) {
-                      setState(() => _repeat = val);
-                    },
-                    activeColor: AppColors.white,
-                    activeTrackColor: AppColors.primary,
-                    inactiveThumbColor: AppColors.white,
-                    inactiveTrackColor: AppColors.grey[300],
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 20),
 
             // Notes (Ghi chú)
-            _buildLabel('Ghi chú', icon: Icons.description_outlined),
+            const CustomLabel(text: 'Ghi chú', icon: Icons.description_outlined),
             const SizedBox(height: 8),
-            _buildTextField(
+            CustomTextField(
               hintText: 'Thêm ghi chú cho công việc...',
-              maxLines: 3,
+              maxLines: null,
               controller: _noteController,
             ),
             const SizedBox(height: 32),
@@ -223,20 +210,38 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               height: 52,
               child: ElevatedButton(
                 onPressed: () {
-                  context.read<TaskBloc>().add(
-                    AddTask(
-                      title: _titleController.text,
-                      dateStart: DateFormat(
-                        'dd/MM/yyyy',
-                      ).parse(_dateStartController.text),
-                      dateEnd: DateFormat(
-                        'dd/MM/yyyy',
-                      ).parse(_dateEndController.text),
-                      priority: _priority,
-                      hasReminder: _reminder,
-                      isRepeat: _repeat,
-                    ),
-                  );
+                  final priorityCode = _getPriorityCode(_priority);
+                  final taskToEdit = widget.taskToEdit;
+                  if (taskToEdit != null) {
+                    context.read<TaskBloc>().add(
+                      EditTask(
+                        id: taskToEdit.id,
+                        title: _titleController.text,
+                        note: _noteController.text,
+                        dateStart: DateFormat('dd/MM/yyyy').parse(_dateStartController.text),
+                        dateEnd: DateFormat('dd/MM/yyyy').parse(_dateEndController.text),
+                        priority: priorityCode,
+                        hasReminder: _reminder,
+                        isRepeat: _repeat,
+                      ),
+                    );
+                  } else {
+                    context.read<TaskBloc>().add(
+                      AddTask(
+                        title: _titleController.text,
+                        note: _noteController.text,
+                        dateStart: DateFormat(
+                          'dd/MM/yyyy',
+                        ).parse(_dateStartController.text),
+                        dateEnd: DateFormat(
+                          'dd/MM/yyyy',
+                        ).parse(_dateEndController.text),
+                        priority: priorityCode,
+                        hasReminder: _reminder,
+                        isRepeat: _repeat,
+                      ),
+                    );
+                  }
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
@@ -246,9 +251,11 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Thêm công việc',
-                  style: TextStyle(
+                child: Text(
+                  widget.taskToEdit != null
+                      ? 'Cập nhật công việc'
+                      : 'Thêm công việc',
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.white,
@@ -258,129 +265,6 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
             ),
             const SizedBox(height: 16), // Bottom padding
           ],
-        ),
-      ),
-    );
-  }
-
-  // Hàm tạo Label
-  Widget _buildLabel(String text, {bool isRequired = false, IconData? icon}) {
-    return Row(
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 16, color: AppColors.textGray),
-          const SizedBox(width: 6),
-        ],
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.textGray,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        if (isRequired)
-          const Text(
-            ' *',
-            style: TextStyle(fontSize: 14, color: AppColors.red),
-          ),
-      ],
-    );
-  }
-
-  // Hàm tạo TextField
-  Widget _buildTextField({
-    required String hintText,
-    int maxLines = 1,
-    required TextEditingController controller,
-  }) {
-    return TextField(
-      controller: controller,
-      maxLines: maxLines,
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: TextStyle(color: AppColors.grey[400], fontSize: 14),
-        filled: true,
-        fillColor: AppColors.background,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-      ),
-    );
-  }
-
-  // Hàm tạo Form chọn Ngày
-  Widget _buildDateField(
-    BuildContext context,
-    TextEditingController dateController,
-  ) {
-    return GestureDetector(
-      onTap: () async {
-        final DateTime? picked = await showDatePicker(
-          context: context,
-          firstDate: DateTime(2020),
-          lastDate: DateTime(2100),
-        );
-
-        if (picked != null) {
-          setState(() {
-            dateController.text = DateFormat('dd/MM/yyyy').format(picked);
-          });
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              dateController.text,
-              style: TextStyle(fontSize: 14, color: AppColors.textDark),
-            ),
-            Icon(
-              Icons.calendar_today_outlined,
-              size: 18,
-              color: AppColors.textDark,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Hàm tạo nút Mức độ ưu tiên
-  Widget _buildPriorityPill(String level) {
-    bool isSelected = _priority == level;
-    return GestureDetector(
-      onTap: () {
-        setState(() => _priority = level);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.transparent : AppColors.background,
-          border: isSelected
-              ? Border.all(color: AppColors.warning, width: 1.5)
-              : Border.all(color: AppColors.transparent, width: 1.5),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          level,
-          style: TextStyle(
-            color: isSelected ? AppColors.warning : AppColors.textGray,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            fontSize: 14,
-          ),
         ),
       ),
     );
