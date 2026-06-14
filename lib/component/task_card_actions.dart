@@ -1,4 +1,7 @@
+import '../bloc/task_bloc.dart';
+import '../event/task_event.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../model/task.dart';
 import '../theme/app_colors.dart';
 import 'add_task_bottom_sheet.dart';
@@ -21,7 +24,7 @@ class TaskCardActions extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (context) => AddTaskDialog(
-                  now: task.dateStart,
+                  current: task.dateStart,
                   taskToEdit: task,
                 ),
               );
@@ -49,7 +52,7 @@ class TaskCardActions extends StatelessWidget {
         Expanded(
           child: TextButton.icon(
             onPressed: () {
-              // Xử lý sự kiện xóa
+             context.read<TaskBloc>().add(DeleteTask(task.id));
             },
             icon: const Icon(Icons.delete_outline,
                 size: 18, color: AppColors.error),

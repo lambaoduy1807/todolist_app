@@ -10,6 +10,7 @@ class TaskCardHeader extends StatelessWidget {
   final bool isExpanded;
   final Color priorityColor;
   final String priorityText;
+  final bool isCompletedOnDate;
 
   const TaskCardHeader({
     super.key,
@@ -19,6 +20,7 @@ class TaskCardHeader extends StatelessWidget {
     required this.isExpanded,
     required this.priorityColor,
     required this.priorityText,
+    required this.isCompletedOnDate,
   });
 
   @override
@@ -35,16 +37,16 @@ class TaskCardHeader extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: task.isCompleted
+                color: isCompletedOnDate
                     ? AppColors.success
                     : AppColors.textTertiary,
                 width: 1,
               ),
-              color: task.isCompleted
+              color: isCompletedOnDate
                   ? AppColors.success
                   : AppColors.transparent,
             ),
-            child: task.isCompleted
+            child: isCompletedOnDate
                 ? const Icon(Icons.check, size: 16, color: AppColors.white)
                 : null,
           ),
@@ -65,10 +67,10 @@ class TaskCardHeader extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: task.isCompleted
+                          color: isCompletedOnDate
                               ? AppColors.textSecondary
                               : AppColors.textPrimary,
-                          decoration: task.isCompleted
+                          decoration: isCompletedOnDate
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
                         ),
@@ -97,7 +99,7 @@ class TaskCardHeader extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: (task.isPastDue && !task.isCompleted)
+                        color: (task.isPastDue && !isCompletedOnDate)
                             ? AppColors.errorLight
                             : AppColors.surface,
                         borderRadius: BorderRadius.circular(4),
@@ -108,7 +110,7 @@ class TaskCardHeader extends StatelessWidget {
                           Icon(
                             Icons.access_time,
                             size: 12,
-                            color: (task.isPastDue && !task.isCompleted)
+                            color: (task.isPastDue && !isCompletedOnDate)
                                 ? AppColors.error
                                 : AppColors.textSecondary,
                           ),
@@ -118,7 +120,7 @@ class TaskCardHeader extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: (task.isPastDue && !task.isCompleted)
+                              color: (task.isPastDue && !isCompletedOnDate)
                                   ? AppColors.error
                                   : AppColors.textSecondary,
                             ),
@@ -134,7 +136,7 @@ class TaskCardHeader extends StatelessWidget {
                         color: priorityColor,
                       ),
                     ),
-                    if (task.hasReminder && !task.isCompleted)
+                    if (task.hasReminder && !isCompletedOnDate)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,

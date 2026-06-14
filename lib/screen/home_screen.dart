@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/task_bloc.dart';
+import '../component/add_task_bottom_sheet.dart';
 import '../component/bottom_nav_bar.dart';
 import '../component/calendar_strip.dart';
 import '../component/header_card.dart';
@@ -9,8 +10,8 @@ import '../component/search_filter_bar.dart';
 import '../component/status_tabs.dart';
 import '../component/task_card.dart';
 import '../event/task_event.dart';
-import '../state/task_state.dart';
-import '../component/add_task_bottom_sheet.dart';
+import '../service/CalculateTaskService.dart';
+import '../state/home_state.dart';
 import '../theme/app_colors.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -18,19 +19,18 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    return BlocBuilder<TaskBloc, TaskState>(
+    return BlocBuilder<TaskBloc, HomeState>(
       builder: (context, state) {
+        final todayTask = CallculateTask.IsActiveTime(
+          state.alltasks,
+          state.now,
+        );
         final inProgressTasks = state.inProgressTasks;
         final completedTasks = state.completedTasks;
-
         final displayedTasks = state.currentTabIndex == 0
             ? inProgressTasks
             : completedTasks;
-
-        final progressPercentage = state.tasks.isEmpty
-            ? 0
-            : (completedTasks.length / state.tasks.length * 100).round();
+        final todayProgress = CallculateTask.calculateProgress(todayTask, state.now);
 
         return Scaffold(
           body: Stack(
@@ -39,9 +39,9 @@ class HomeScreen extends StatelessWidget {
                 slivers: [
                   SliverToBoxAdapter(
                     child: HeaderCard(
-                      progressPercentage: progressPercentage,
-                      inProgressCount: inProgressTasks.length,
-                      completedCount: completedTasks.length,
+                      progressPercentage: todayProgress.percent,
+                      inProgressCount: todayProgress.progress,
+                      completedCount: todayProgress.completed,
                     ),
                   ),
 
@@ -63,7 +63,7 @@ class HomeScreen extends StatelessWidget {
                         ),
 
                         const SizedBox(height: 24),
-                        CalendarStrip(state:state),
+                        CalendarStrip(currentDate: state.curent, alltasks: state.alltasks),
                         const SizedBox(height: 24),
 
                         if (state.currentTabIndex == 1 &&
@@ -74,7 +74,9 @@ class HomeScreen extends StatelessWidget {
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
                                 onPressed: () {
-                                  context.read<TaskBloc>().add(DeleteAllCompleted());
+                                  context.read<TaskBloc>().add(
+                                    DeleteAllCompleted(),
+                                  );
                                 },
                                 icon: const Icon(
                                   Icons.delete_outline,
@@ -101,8 +103,11 @@ class HomeScreen extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 16),
                           child: TaskCard(
                             task: task,
+                            isCompletedOnDate: CallculateTask.isCompletedOnDate(task, state.curent),
                             onToggle: () {
-                              context.read<TaskBloc>().add(CompleteTask(task.id ));
+                              context.read<TaskBloc>().add(
+                                CompleteTask(task.id),
+                              );
                             },
                           ),
                         );
@@ -130,8 +135,8 @@ class HomeScreen extends StatelessWidget {
             onPressed: () {
               showDialog(
                 context: context,
-                builder: (context) => AddTaskDialog(now:state.now),
-        );
+                builder: (context) => AddTaskDialog(current: state.curent),
+              );
             },
             child: const Icon(Icons.add),
           ),

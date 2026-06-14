@@ -8,8 +8,9 @@ import 'task_card_actions.dart';
 class TaskCard extends StatefulWidget {
   final Task task;
   final VoidCallback onToggle;
+  final bool isCompletedOnDate;
 
-  const TaskCard({super.key, required this.task, required this.onToggle});
+  const TaskCard({super.key, required this.task, required this.onToggle, required this.isCompletedOnDate});
 
   @override
   State<TaskCard> createState() => _TaskCardState();
@@ -20,27 +21,14 @@ class _TaskCardState extends State<TaskCard> {
 
   Color _getPriorityColor() {
     switch (widget.task.priority) {
-      case 'high':
+      case 'Cao':
         return AppColors.error;
-      case 'medium':
+      case 'Trung bình':
         return AppColors.warning;
-      case 'low':
+      case 'Thấp':
         return AppColors.success;
       default:
         return AppColors.textSecondary;
-    }
-  }
-
-  String _getPriorityText() {
-    switch (widget.task.priority) {
-      case 'high':
-        return 'Cao';
-      case 'medium':
-        return 'Trung bình';
-      case 'low':
-        return 'Thấp';
-      default:
-        return '';
     }
   }
 
@@ -93,7 +81,8 @@ class _TaskCardState extends State<TaskCard> {
                   },
                   isExpanded: _isExpanded,
                   priorityColor: priorityColor,
-                  priorityText: _getPriorityText(),
+                  priorityText: widget.task.priority,
+                  isCompletedOnDate: widget.isCompletedOnDate,
                 ),
                 if (_isExpanded) ...[
                   const SizedBox(height: 16),

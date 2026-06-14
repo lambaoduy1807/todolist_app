@@ -27,13 +27,15 @@ class TaskAdapter extends TypeAdapter<Task> {
       isRepeat: fields[8] as bool,
       isPastDue: fields[7] as bool,
       note: fields[9] == null ? '' : fields[9] as String,
+      completedDates:
+          fields[10] == null ? [] : (fields[10] as List).cast<DateTime>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, Task obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -53,7 +55,9 @@ class TaskAdapter extends TypeAdapter<Task> {
       ..writeByte(7)
       ..write(obj.isPastDue)
       ..writeByte(8)
-      ..write(obj.isRepeat);
+      ..write(obj.isRepeat)
+      ..writeByte(10)
+      ..write(obj.completedDates);
   }
 
   @override

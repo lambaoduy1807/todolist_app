@@ -37,4 +37,7 @@ class AppColors {
   static const Color black12 = Colors.black12;
   static const Color white24 = Colors.white24;
   static const Color white70 = Colors.white70;
+
+  //blue
+  static const Color blue = Colors.blueAccent;
 }

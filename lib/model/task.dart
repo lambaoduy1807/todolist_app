@@ -34,6 +34,9 @@ class Task {
   @HiveField(8)
   final bool isRepeat;
 
+  @HiveField(10, defaultValue: [])
+  final List<DateTime> completedDates;
+
   Task({
     required this.id,
     required this.title,
@@ -44,5 +47,6 @@ class Task {
     this.isCompleted = false,
     this.isRepeat = false,
     this.isPastDue = false, required this.note,
+    this.completedDates = const [],
   });
 }

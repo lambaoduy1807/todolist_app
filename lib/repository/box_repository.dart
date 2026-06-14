@@ -12,8 +12,11 @@ class TaskStorage {
     return _box.values.toList();
   }
 
-  static Future<void> deleteTask(int index) async {
-    await _box.deleteAt(index);
+  static Future<void> deleteTask(int id) async {
+    final index = _box.values.toList().indexWhere((t) => t.id == id);
+    if (index != -1) {
+      await _box.deleteAt(index);
+    }
   }
 
   static Future<void> updateTask(int id, Task updatedTask) async {

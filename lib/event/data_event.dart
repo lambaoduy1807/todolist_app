@@ -50,7 +50,7 @@ class CompleteTask extends TaskEvent {
 }
 
 class DeleteTask extends TaskEvent {
-  final String id;
+  final int id;
 
   DeleteTask(this.id);
 }

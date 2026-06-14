@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+
 import '../bloc/task_bloc.dart';
 import '../event/task_event.dart';
-
-import '../state/task_state.dart';
 import '../theme/app_colors.dart';
+import '../model/task.dart';
+import '../service/CalculateTaskService.dart';
 
 class CalendarStrip extends StatefulWidget {
-  final TaskState state;
+  final DateTime currentDate;
+  final List<Task> alltasks;
 
-  const CalendarStrip({super.key, required this.state});
+  const CalendarStrip({super.key, required this.currentDate, this.alltasks = const []});
 
   @override
   State<CalendarStrip> createState() => _CalendarStripState();
@@ -39,8 +41,9 @@ class _CalendarStripState extends State<CalendarStrip> {
 
   @override
   Widget build(BuildContext context) {
-    DateTime currentWeekStart =
-        baseDate.add(Duration(days: (currentPage - initialPage) * 7));
+    DateTime currentWeekStart = baseDate.add(
+      Duration(days: (currentPage - initialPage) * 7),
+    );
     String monthYearText =
         'Th${currentWeekStart.month} ${currentWeekStart.year}';
 
@@ -79,7 +82,7 @@ class _CalendarStripState extends State<CalendarStrip> {
                   },
                 ),
               ],
-            )
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -89,31 +92,39 @@ class _CalendarStripState extends State<CalendarStrip> {
             controller: _pageController,
             onPageChanged: (index) {
               setState(() {
-
                 currentPage = index;
               });
             },
             itemBuilder: (context, pageIndex) {
-              DateTime pageStartDate =
-                  baseDate.add(Duration(days: (pageIndex - initialPage) * 7));
+              DateTime pageStartDate = baseDate.add(
+                Duration(days: (pageIndex - initialPage) * 7),
+              );
               List<DateTime> weekDates = List.generate(
-                  7, (index) => pageStartDate.add(Duration(days: index)));
+                7,
+                (index) => pageStartDate.add(Duration(days: index)),
+              );
 
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(weekDates.length, (index) {
                   final date = weekDates[index];
-                  final stateNow = widget.state.now;
-                  final isActive = date.year == stateNow.year &&
+                  final curent = widget.currentDate;
+                  final stateNow = DateTime.now();
+                  final isActive =
+                      date.year == curent.year &&
+                      date.month == curent.month &&
+                      date.day == curent.day;
+                  final isToday =
+                      date.year == stateNow.year &&
                       date.month == stateNow.month &&
                       date.day == stateNow.day;
+                  final nonRepeatingTasks = widget.alltasks.where((t) => !t.isRepeat).toList();
+                  final hasTasks = CallculateTask.IsActiveTime(nonRepeatingTasks, date).isNotEmpty;
 
                   return InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () {
-                      context.read<TaskBloc>().add(
-                            ChangeCurrentDate(date),
-                          );
+                      context.read<TaskBloc>().add(ChangeCurrentDate(date));
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -121,7 +132,7 @@ class _CalendarStripState extends State<CalendarStrip> {
                         horizontal: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: isActive ? AppColors.primary : AppColors.white,
+                        color: isActive ? AppColors.primary :isToday?AppColors.primaryLight: AppColors.white,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -133,21 +144,32 @@ class _CalendarStripState extends State<CalendarStrip> {
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: isActive
-                                  ? AppColors.white
+                                  ? AppColors.white:isToday?AppColors.blue
                                   : AppColors.textTertiary,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 4),
                           Text(
                             date.day.toString(),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: isActive
-                                  ? AppColors.white
+                                  ? AppColors.white:isToday?AppColors.blue
                                   : AppColors.textPrimary,
                             ),
                           ),
+                          if (hasTasks) ...[
+                            const SizedBox(height: 4),
+                            Container(
+                              width: 4,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: isActive ? AppColors.white : AppColors.blue,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -175,11 +197,7 @@ class _CalendarStripState extends State<CalendarStrip> {
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.border),
           ),
-          child: Icon(
-            icon,
-            size: 16,
-            color: AppColors.textSecondary,
-          ),
+          child: Icon(icon, size: 16, color: AppColors.textSecondary),
         ),
       ),
     );
